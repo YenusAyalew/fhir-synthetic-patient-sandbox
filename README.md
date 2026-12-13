@@ -83,17 +83,33 @@ docker compose up -d && ./scripts/wait-for-server.sh   # start the FHIR server
 
 ## Results
 
-<!-- Replace with your own numbers and screenshots after running the lab -->
+From one full run in GitHub Codespaces (2-core machine), December 2026.
 
-| Resource | Count |
+**Data generation:** Synthea created 120 patients (100 alive, 20 deceased) in Massachusetts in 1 minute 28 seconds. Seed: `1797137850706`.
+
+**Import:** all 122 bundles (1 hospital file, 1 practitioner file, 120 patient files) were accepted with HTTP 200 and **zero failures**.
+
+| Resource | Count on server |
 |---|---|
-| Patient | _to be added after first run_ |
-| Encounter | |
-| Observation | |
-| Condition | |
-| MedicationRequest | |
+| Patient | 121 (120 synthetic + 1 test patient created by hand) |
+| Encounter | 8,298 |
+| Observation | 68,192 |
+| Procedure | 20,586 |
+| MedicationRequest | 5,819 |
+| Condition | 4,715 |
+| Practitioner | 267 |
+| Organization | 267 |
+| **Total (these 8 types)** | **108,265** |
 
-Screenshots will be added after the first run.
+Other types such as Claim, Immunization and DiagnosticReport were also loaded but are not counted here.
+
+**Example query result:** 9 patients have a type 2 diabetes diagnosis (SNOMED CT `44054006`).
+
+## Lessons learned
+
+- **Pin your base images.** The dev container first used `base:ubuntu`, which had moved to a newer Ubuntu release that the Docker-in-Docker feature did not support. The build failed and Codespaces fell back to a recovery container without Docker or Java. Pinning `base:ubuntu-22.04` fixed it and makes the setup reproducible.
+- **URL-encode FHIR token searches in scripts.** HAPI's web server rejects a raw `|` in a URL (HTTP 400). Browsers encode it automatically, but `curl` does not, so `system|code` must be written as `system%7Ccode`.
+- **Watch the idle timeout.** A codespace stops after 30 minutes without user activity, even while a long upload is running.
 
 ## Example queries
 
@@ -121,8 +137,7 @@ A full collection is in [`queries/sample-queries.http`](queries/sample-queries.h
 ├── queries/sample-queries.http       # ready-to-run FHIR queries
 └── docs/
     ├── GUIDE.md                      # full step-by-step walkthrough
-    ├── FHIR-CONCEPTS.md              # the FHIR ideas behind each step
-    └── images/                       # screenshots (added after first run)
+    └── FHIR-CONCEPTS.md              # the FHIR ideas behind each step
 ```
 
 ## Improvements over the original exercise
