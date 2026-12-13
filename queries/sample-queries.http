@@ -1,6 +1,7 @@
 ### Sample FHIR queries
 ### Open this file in VS Code (REST Client extension) and click "Send Request" above any query.
 ### Replace {{patientId}} with a real id from the first Patient search.
+### Note: "|" in token searches is written as %7C (URL-encoded), because the server rejects a raw "|".
 
 @base = http://localhost:8080/fhir
 @patientId = REPLACE-WITH-AN-ID
@@ -21,18 +22,36 @@ GET {{base}}/Patient?gender=female&birthdate=lt1960-01-01
 GET {{base}}/Patient?family=Sm
 
 ### 6. Everyone diagnosed with type 2 diabetes (SNOMED CT 44054006)
-GET {{base}}/Condition?code=http://snomed.info/sct|44054006
+GET {{base}}/Condition?code=http://snomed.info/sct%7C44054006
 
 ### 7. Diabetes conditions together with the patients they belong to
-GET {{base}}/Condition?code=http://snomed.info/sct|44054006&_include=Condition:subject
+GET {{base}}/Condition?code=http://snomed.info/sct%7C44054006&_include=Condition:subject
 
 ### 8. Body weight measurements (LOINC 29463-7)
-GET {{base}}/Observation?code=http://loinc.org|29463-7&_count=10
+GET {{base}}/Observation?code=http://loinc.org%7C29463-7&_count=10
 
 ### 9. Blood pressure panels (LOINC 85354-9)
-GET {{base}}/Observation?code=http://loinc.org|85354-9&_count=10
+GET {{base}}/Observation?code=http://loinc.org%7C85354-9&_count=10
 
 ### 10. One patient's full record
 GET {{base}}/Patient/{{patientId}}/$everything
 
-### 11. One patient's
+### 11. One patient's encounters, newest first
+GET {{base}}/Encounter?subject=Patient/{{patientId}}&_sort=-date
+
+### 12. One patient's prescriptions
+GET {{base}}/MedicationRequest?subject=Patient/{{patientId}}
+
+### 13. Change history of one patient
+GET {{base}}/Patient/{{patientId}}/_history
+
+### 14. Create a test patient
+POST {{base}}/Patient
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Patient",
+  "name": [{ "use": "official", "family": "Test", "given": ["Upload"] }],
+  "gender": "female",
+  "birthDate": "1980-01-01"
+}
