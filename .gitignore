@@ -1,1 +1,13 @@
+# Database files written by the Postgres container
+hapi.postgres.data/
 
+# Synthea source code and generated patients (large, and easy to regenerate)
+synthea/
+output/
+*.zip
+
+# Temporary files and OS clutter
+tmp/
+.DS_Store
+Thumbs.db
+.vscode/
