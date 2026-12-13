@@ -1,0 +1,17 @@
+{
+  "name": "FHIR Synthetic Patient Sandbox",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/java:1": { "version": "17" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "HAPI FHIR server", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "chmod +x scripts/*.sh",
+  "customizations": {
+    "vscode": { "extensions": ["humao.rest-client"] }
+  }
+}
