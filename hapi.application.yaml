@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    # Must match the "db" service in docker-compose.yml
+    url: 'jdbc:postgresql://db:5432/hapi'
+    username: admin
+    password: admin
+    driverClassName: org.postgresql.Driver
+  jpa:
+    properties:
+      # HAPI's own PostgreSQL dialect
+      hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgres94Dialect
+      # Turn off full-text search indexing for a faster, lighter server
+      hibernate.search.enabled: false
